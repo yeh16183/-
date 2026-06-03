@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文短句學習卡</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=DM+Sans:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ed;
+    --card: #ffffff;
+    --teal: #2a7c6f;
+    --teal-dark: #1a5c52;
+    --teal-light: #d4ede8;
+    --amber: #c87941;
+    --amber-light: #fdf0e4;
+    --text: #1e2d2b;
+    --muted: #8a9e9b;
+    --border: rgba(42,124,111,0.09);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: var(--teal-dark);
+    padding: 16px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .back-btn.visible { display: flex; }
+
+  .topbar-title {
+    font-family: 'Playfair Display', serif;
+    color: white;
+    font-size: 17px;
+    flex: 1;
+  }
+
+  .topbar-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  /* ── HOME VIEW ── */
+  #home { display: block; }
+  #folder-view { display: none; }
+
+  .home-header {
+    padding: 28px 20px 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .home-header .greeting {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .home-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--teal-dark);
+    line-height: 1.25;
+  }
+
+  .folders {
+    padding: 0 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .folder-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px 20px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+    box-shadow: 0 2px 12px rgba(30,45,43,0.06);
+    animation: fadeUp 0.4s ease both;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .folder-card:nth-child(1) { animation-delay: 0.1s; }
+  .folder-card:nth-child(2) { animation-delay: 0.2s; }
+
+  .folder-card:active {
+    transform: scale(0.98);
+    border-color: var(--teal);
+  }
+
+  .folder-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .folder-icon.green { background: var(--teal-light); }
+  .folder-icon.amber { background: var(--amber-light); }
+
+  .folder-info { flex: 1; }
+
+  .folder-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .folder-desc {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+
+  .folder-count {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-light);
+    padding: 4px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ── FOLDER VIEW ── */
+  .section-group {
+    padding: 0 16px 12px;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  .section-group + .section-group { margin-top: 4px; }
+
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 4px 8px;
+  }
+
+  .group-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex-shrink: 0;
+  }
+
+  .group-label span {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .phrase-card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(30,45,43,0.05);
+    border: 1px solid var(--border);
+  }
+
+  .phrase-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .phrase-row:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16px; right: 16px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .phrase-row:active { background: var(--teal-light); }
+
+  .phrase-num {
+    font-size: 11px;
+    color: var(--muted);
+    width: 20px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .phrase-content { flex: 1; min-width: 0; }
+
+  .phrase-zh {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Noto Sans TC', sans-serif;
+    margin-bottom: 3px;
+  }
+
+  .phrase-en {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .phrase-copy {
+    font-size: 15px;
+    opacity: 0.25;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+
+  .phrase-row:active .phrase-copy { opacity: 0.7; }
+
+  /* pharmacy specific */
+  .pharm-row {
+    display: flex;
+    align-items: center;
+    padding: 13px 16px;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .pharm-row:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16px; right: 16px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .pharm-row:active { background: var(--amber-light); }
+
+  .pharm-zh {
+    font-size: 12px;
+    color: var(--muted);
+    width: 90px;
+    flex-shrink: 0;
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+
+  .pharm-en {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .pharm-en em {
+    font-style: normal;
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .combo-box {
+    background: var(--teal-dark);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 0 16px 32px;
+    color: white;
+  }
+
+  .combo-box .label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 8px;
+  }
+
+  .combo-box .text {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .combo-box strong { color: #f0c896; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--teal-dark);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.2s ease;
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <button class="back-btn" id="backBtn" onclick="goHome()">←</button>
+  <div>
+    <div class="topbar-title" id="topbarTitle">英文學習卡</div>
+    <div class="topbar-sub" id="topbarSub">選擇資料夾</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="home-header">
+    <div class="greeting">My Phrase Book</div>
+    <h1>英文短句<br>學習資料夾</h1>
+  </div>
+
+  <div class="folders">
+    <div class="folder-card" onclick="openFolder('daily')">
+      <div class="folder-icon green">🗣️</div>
+      <div class="folder-info">
+        <div class="folder-name">日常生活短句</div>
+        <div class="folder-desc">問候・自我介紹・日常對話</div>
+      </div>
+      <div class="folder-count">30句</div>
+    </div>
+
+    <div class="folder-card" onclick="openFolder('pharmacy')">
+      <div class="folder-icon amber">💊</div>
+      <div class="folder-info">
+        <div class="folder-name">發藥基礎對話</div>
+        <div class="folder-desc">問診・說明・注意事項</div>
+      </div>
+      <div class="folder-count">20句</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOLDER VIEW -->
+<div id="folder-view"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const folders = {
+  daily: {
+    title: '日常生活短句',
+    sub: '30句 · 點任一行複製',
+    groups: [
+      {
+        label: '自我介紹',
+        phrases: [
+          { num:1, zh:'你叫什麼名字？', en:"What's your name?" },
+          { num:3, zh:'你是從哪裡來的？', en:'Where are you from?' },
+          { num:5, zh:'你住在哪裡？', en:'Where do you live?' },
+          { num:11, zh:'初次見面。', en:'Nice to meet you.' },
+        ]
+      },
+      {
+        label: '日常問候',
+        phrases: [
+          { num:7, zh:'你好嗎？', en:'How are you?' },
+          { num:9, zh:'你呢？', en:'How about you?' },
+          { num:13, zh:'你在做什麼？', en:'What are you doing?' },
+        ]
+      },
+      {
+        label: '學習與興趣',
+        phrases: [
+          { num:2, zh:'你學英文多久了？', en:'How long have you been learning English?' },
+          { num:4, zh:'你的興趣是什麼？', en:'What are your hobbies?' },
+          { num:6, zh:'你做過跳舞嗎？', en:'Have you ever danced before?' },
+          { num:12, zh:'你喜歡音樂嗎？', en:'Do you like music?' },
+          { num:15, zh:'你會說法語嗎？', en:'Can you speak French?' },
+          { num:16, zh:'你會彈鋼琴嗎？', en:'Can you play the piano?' },
+          { num:18, zh:'你為什麼學英文？', en:'Why are you learning English?' },
+          { num:20, zh:'因為工作的關係。', en:'Because of work.' },
+        ]
+      },
+      {
+        label: '外出・飲食',
+        phrases: [
+          { num:8, zh:'我可以做料理嗎？', en:'Can I cook?' },
+          { num:10, zh:'你什麼時候去旅行？', en:'When did you go on a trip?' },
+          { num:17, zh:'這裡有餐廳嗎？', en:'Is there a restaurant here?' },
+          { num:22, zh:'我想去公園。', en:'I want to go to the park.' },
+          { num:23, zh:'要怎麼到車站？', en:'How can I get to the station?' },
+          { num:24, zh:'是哪個餐廳？', en:'Which restaurant is it?' },
+          { num:27, zh:'有推薦的料理嗎？', en:'Do you have any recommended dishes?' },
+          { num:28, zh:'我要這個。', en:'I want this.' },
+          { num:29, zh:'請結帳。', en:'Please check out.' },
+        ]
+      },
+      {
+        label: '溝通求助',
+        phrases: [
+          { num:14, zh:'這個是什麼意思？', en:'What does this mean?' },
+          { num:19, zh:'請再說一次。', en:'Please say it again.' },
+          { num:21, zh:'這個多少錢？', en:'How much is this?' },
+          { num:25, zh:'那位是誰？', en:'Who is that person?' },
+          { num:26, zh:'現在幾點？', en:'What time is it now?' },
+          { num:30, zh:'你可以幫我開門嗎？', en:'Can you help me open the door?' },
+        ]
+      },
+    ]
+  },
+
+  pharmacy: {
+    title: '發藥基礎對話',
+    sub: '20句 · 點任一行複製',
+    isPharmacy: true,
+    groups: [
+      {
+        label: '開場問診',
+        phrases: [
+          { zh:'今天看什麼', en:"What did you see the doctor for <em>today</em>?" },
+          { zh:'藥物過敏？', en:"Any <em>allergies</em>?" },
+        ]
+      },
+      {
+        label: '藥物說明',
+        phrases: [
+          { zh:'焦慮用藥', en:"This is for <em>anxiety</em>." },
+          { zh:'睡眠用藥', en:"This is for <em>sleep</em>." },
+          { zh:'幫助放鬆', en:"This helps you <em>relax</em>." },
+          { zh:'感冒用藥', en:"This is for <em>cold</em> symptoms." },
+          { zh:'外用藥膏', en:"External use <em>only</em>." },
+        ]
+      },
+      {
+        label: '服用方式',
+        phrases: [
+          { zh:'從半顆開始', en:"Start with <em>half</em>." },
+          { zh:'每天一顆', en:"<em>One</em> tablet, once a day." },
+          { zh:'每天兩次', en:"<em>Two</em> tablets, twice a day." },
+          { zh:'飯後服用', en:"Take it with <em>food</em>." },
+          { zh:'空腹服用', en:"Take it on an <em>empty stomach</em>." },
+          { zh:'睡前', en:"<em>Before bed</em>." },
+          { zh:'中午', en:"<em>At noon</em>." },
+          { zh:'搭配另一包', en:"One tablet with each <em>packet</em>." },
+          { zh:'塗抹患處', en:"Apply <em>there</em>, twice a day." },
+        ]
+      },
+      {
+        label: '注意事項',
+        phrases: [
+          { zh:'不能開車', en:"Don't <em>drive</em> after taking this." },
+          { zh:'會想睡', en:"May cause <em>drowsiness</em>." },
+          { zh:'要吃完', en:"<em>Finish</em> all the medicine." },
+          { zh:'不自行調量', en:"Don't adjust the dose <em>on your own</em>." },
+        ]
+      },
+      {
+        label: '劑量調整',
+        phrases: [
+          { zh:'沒效吃一顆', en:"If not better, take <em>one</em>." },
+          { zh:'下次回診說', en:"Tell us how you feel <em>next time</em>." },
+        ]
+      },
+      {
+        label: '確認理解',
+        phrases: [
+          { zh:'聽懂了嗎', en:"Do you <em>understand</em>?" },
+          { zh:'有問題嗎', en:"Any <em>questions</em>?" },
+          { zh:'這樣可以嗎', en:"Is that <em>okay</em>?" },
+        ]
+      },
+    ],
+    combo: {
+      label: '組合範例 · Xanax 衛教',
+      text: '"<strong>Start with half.</strong> Before bed. Take it with food.<br>May cause drowsiness — don\'t drive.<br>If not better, take one. Any questions?"'
+    }
+  }
+};
+
+function openFolder(key) {
+  const f = folders[key];
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('topbarTitle').textContent = f.title;
+  document.getElementById('topbarSub').textContent = f.sub;
+  document.getElementById('backBtn').classList.add('visible');
+
+  let html = '';
+
+  f.groups.forEach(g => {
+    html += `<div class="section-group"><div class="group-label"><div class="dot"></div><span>${g.label}</span></div><div class="phrase-card">`;
+
+    if (f.isPharmacy) {
+      g.phrases.forEach(p => {
+        const plainEn = p.en.replace(/<em>/g,'').replace(/<\/em>/g,'');
+        html += `<div class="pharm-row" onclick="copy('${plainEn}')">
+          <span class="pharm-zh">${p.zh}</span>
+          <span class="pharm-en">${p.en}</span>
+          <span class="phrase-copy">⎘</span>
+        </div>`;
+      });
+    } else {
+      g.phrases.forEach(p => {
+        html += `<div class="phrase-row" onclick="copy('${p.en.replace(/'/g,"\\'")}')">
+          <span class="phrase-num">${p.num}</span>
+          <div class="phrase-content">
+            <div class="phrase-zh">${p.zh}</div>
+            <div class="phrase-en">${p.en}</div>
+          </div>
+          <span class="phrase-copy">⎘</span>
+        </div>`;
+      });
+    }
+
+    html += `</div></div>`;
+  });
+
+  if (f.combo) {
+    html += `<div class="combo-box"><div class="label">${f.combo.label}</div><div class="text">${f.combo.text}</div></div>`;
+  }
+
+  const fv = document.getElementById('folder-view');
+  fv.innerHTML = html;
+  fv.style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  document.getElementById('folder-view').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('backBtn').classList.remove('visible');
+  document.getElementById('topbarTitle').textContent = '英文學習卡';
+  document.getElementById('topbarSub').textContent = '選擇資料夾';
+  window.scrollTo(0,0);
+}
+
+function copy(text) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const t = document.getElementById('toast');
+  t.textContent = '已複製 ✓  ' + text;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
